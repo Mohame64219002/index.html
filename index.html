@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money and Banking - Chapter 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --nmu-maroon: #8b1a1a;
+            --nmu-gold: #c5a059;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #efe6d9;
+            overflow: hidden;
+            color: #2f2a25;
+        }
+        .slide {
+            display: none;
+            position: relative;
+            height: 100vh;
+            width: 100vw;
+            padding: 40px;
+            overflow: hidden;
+            --slide-bg-image: none;
+            --slide-overlay: rgba(255, 255, 255, 0.45);
+            will-change: transform, opacity;
+        }
+        .slide::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: var(--slide-bg-image);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: saturate(1.18) contrast(1.1) brightness(1.04);
+            transform: none;
+            z-index: 0;
+        }
+        .slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(var(--slide-overlay), var(--slide-overlay));
+            z-index: 1;
+        }
+        .slide > * {
+            position: relative;
+            z-index: 2;
+        }
+        .slide.bg-finance {
+            --slide-bg-image: url("assets/bg-finance.jpeg");
+            --slide-overlay: rgba(255, 255, 255, 0);
+        }
+        .slide.bg-growth {
+            --slide-bg-image: url("assets/bg-growth.jpeg");
+            --slide-overlay: rgba(247, 236, 217, 0);
+        }
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .slide.enter-right,
+        .slide.enter-left,
+        .slide.exit-left,
+        .slide.exit-right {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        .slide.enter-right {
+            animation: slideInFromRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .slide.enter-left {
+            animation: slideInFromLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .slide.exit-left {
+            animation: slideOutToLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .slide.exit-right {
+            animation: slideOutToRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .slide.active .card,
+        .slide.enter-right .card,
+        .slide.enter-left .card {
+            animation: contentFloatIn 0.55s ease-out;
+        }
+        @keyframes slideInFromRight {
+            from { opacity: 0; transform: translateX(90px) scale(0.98); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes slideInFromLeft {
+            from { opacity: 0; transform: translateX(-90px) scale(0.98); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes slideOutToLeft {
+            from { opacity: 1; transform: translateX(0) scale(1); }
+            to { opacity: 0; transform: translateX(-90px) scale(0.98); }
+        }
+        @keyframes slideOutToRight {
+            from { opacity: 1; transform: translateX(0) scale(1); }
+            to { opacity: 0; transform: translateX(90px) scale(0.98); }
+        }
+        @keyframes contentFloatIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card {
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
+            padding: 32px;
+            max-width: 1000px;
+            width: 90%;
+            border-left: 0;
+            color: #333;
+            text-shadow: 0 1px 1px rgba(255, 255, 255, 0.55);
+        }
+        .slide.theme-finance .card {
+            background: transparent;
+            color: #4b2a15;
+        }
+        .slide.theme-growth .card {
+            background: transparent;
+            color: #552715;
+        }
+        .slide.theme-finance .highlight {
+            color: #a16207;
+        }
+        .slide.theme-growth .highlight {
+            color: #b45309;
+        }
+        .slide.theme-finance .card .text-red-900,
+        .slide.theme-finance .card .text-red-800,
+        .slide.theme-finance .card .text-blue-800,
+        .slide.theme-finance .card .text-green-800 {
+            color: #7c2d12 !important;
+        }
+        .slide.theme-growth .card .text-red-900,
+        .slide.theme-growth .card .text-red-800,
+        .slide.theme-growth .card .text-blue-800,
+        .slide.theme-growth .card .text-green-800 {
+            color: #9a3412 !important;
+        }
+        .slide.theme-finance .card .text-gray-700,
+        .slide.theme-finance .card .text-gray-600,
+        .slide.theme-finance .card .text-gray-500,
+        .slide.theme-finance .card .text-gray-400 {
+            color: #5f4b3d !important;
+        }
+        .slide.theme-growth .card .text-gray-700,
+        .slide.theme-growth .card .text-gray-600,
+        .slide.theme-growth .card .text-gray-500,
+        .slide.theme-growth .card .text-gray-400 {
+            color: #6a4a38 !important;
+        }
+        .slide.theme-growth .card .text-yellow-600,
+        .slide.theme-growth .card .text-blue-600,
+        .slide.theme-growth .card .text-green-600,
+        .slide.theme-growth .card .text-red-600 {
+            color: #b45309 !important;
+        }
+        .slide.theme-finance .icon-box,
+        .slide.theme-growth .icon-box {
+            background: rgba(255, 255, 255, 0.92);
+            border-color: #f2d4a3;
+        }
+        .btn-nav {
+            background: var(--nmu-maroon);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            border: 2px solid transparent;
+        }
+        .btn-nav:hover {
+            background: white;
+            color: var(--nmu-maroon);
+            border-color: var(--nmu-maroon);
+            transform: translateY(-2px);
+        }
+        .controls {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            gap: 25px;
+            z-index: 100;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 30px;
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+        }
+        .highlight {
+            color: var(--nmu-maroon);
+            font-weight: 700;
+        }
+        .icon-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            transition: 0.3s;
+            border: 1px solid #eee;
+        }
+        .icon-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .tile-transition {
+            position: fixed;
+            inset: 0;
+            z-index: 260;
+            pointer-events: none;
+            display: none;
+            overflow: hidden;
+            perspective: 1400px;
+            transform-style: preserve-3d;
+            --tile-overlay: rgba(255, 255, 255, 0);
+        }
+        .tile-transition.active {
+            display: block;
+            background:
+                radial-gradient(circle at 50% 56%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 42%),
+                radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0) 68%),
+                linear-gradient(var(--tile-overlay), var(--tile-overlay));
+        }
+        .tile-transition::before {
+            content: "";
+            position: absolute;
+            inset: -20% -40%;
+            background: linear-gradient(115deg, transparent 39%, rgba(255, 255, 255, 0.6) 50%, transparent 61%);
+            opacity: 0;
+            transform: translateX(-50%) rotate(1.5deg);
+        }
+        .tile-transition.active::before {
+            animation: lensSweep 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+        .tile-transition::after {
+            content: "";
+            position: absolute;
+            inset: -8%;
+            border-radius: 6%;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            opacity: 0;
+            transform: scale(0.65);
+        }
+        .tile-transition.active::after {
+            animation: shockPulse 0.9s cubic-bezier(0.16, 0.84, 0.28, 1) forwards;
+        }
+        .tile-piece {
+            position: absolute;
+            background-repeat: no-repeat;
+            opacity: 0;
+            backface-visibility: hidden;
+            will-change: transform, opacity, filter;
+            transform: translate3d(var(--tx), var(--ty), var(--tz)) rotateX(var(--rx)) rotateY(var(--ry)) rotate(var(--rot)) scale(0.18);
+            filter: blur(10px) saturate(1.65) contrast(1.25);
+            animation-name: cinematicAssemble;
+            animation-timing-function: cubic-bezier(0.17, 0.89, 0.32, 1.22);
+            animation-fill-mode: forwards;
+        }
+        @keyframes cinematicAssemble {
+            0% {
+                opacity: 0;
+                transform: translate3d(var(--tx), var(--ty), var(--tz)) rotateX(var(--rx)) rotateY(var(--ry)) rotate(var(--rot)) scale(0.18);
+                filter: blur(10px) saturate(1.65) contrast(1.25);
+            }
+            36% {
+                opacity: 1;
+            }
+            64% {
+                transform: translate3d(calc(var(--tx) * 0.16), calc(var(--ty) * 0.16), calc(var(--tz) * 0.08)) rotateX(calc(var(--rx) * 0.2)) rotateY(calc(var(--ry) * 0.2)) rotate(calc(var(--rot) * 0.18)) scale(1.11);
+                filter: blur(2px) saturate(1.25) contrast(1.12);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotate(0deg) scale(1);
+                filter: blur(0) saturate(1) contrast(1);
+            }
+        }
+        @keyframes lensSweep {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) rotate(1.5deg);
+            }
+            38% {
+                opacity: 0.95;
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(52%) rotate(1.5deg);
+            }
+        }
+        @keyframes shockPulse {
+            0% {
+                opacity: 0;
+                transform: scale(0.65);
+            }
+            34% {
+                opacity: 0.55;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.18);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Slide 1: Title -->
+    <div class="slide active bg-finance theme-finance" id="slide-0">
+        <div class="card text-center flex flex-col justify-center" style="min-height: 560px;">
+            <h1 class="text-6xl font-black text-red-900 mb-6 tracking-tight">Money and Banking</h1>
+        </div>
+    </div>
+
+    <!-- Slide 3: Bond Market -->
+    <div class="slide bg-growth theme-growth" id="slide-2">
+        <div class="card">
+            <h2 class="text-4xl font-bold mb-6 text-red-900">Bond Market & Interest Rates</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div>
+                    <p class="text-xl mb-6">Financial markets transfer funds from people with <span class="highlight">excess funds</span> to those with a <span class="highlight">need of funds</span>.</p>
+                    <div class="icon-box">
+                        <h4 class="font-bold text-red-800 mb-2">Bond (Debt Security)</h4>
+                        <p>A promise to make periodic payments for a specified period.</p>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-8 rounded-2xl flex flex-col justify-center items-center border-2 border-dashed border-red-200">
+                    <i class="fas fa-percentage text-6xl text-red-800 mb-4"></i>
+                    <h3 class="text-2xl font-bold">Interest Rate</h3>
+                    <p class="text-center text-gray-600 mt-2">The cost of borrowing or the "price of money".</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Stock Market -->
+    <div class="slide bg-growth theme-growth" id="slide-3">
+        <div class="card">
+            <h2 class="text-4xl font-bold mb-8 text-red-900">The Stock Market</h2>
+            <div class="flex flex-col md:flex-row gap-10 items-center">
+                <div class="flex-1 space-y-6">
+                    <div class="icon-box">
+                        <h4 class="font-bold text-xl text-blue-800 mb-2">Common Stock</h4>
+                        <p class="text-lg">Represents a share of <span class="highlight">ownership</span> in a corporation.</p>
+                    </div>
+                    <div class="icon-box">
+                        <h4 class="font-bold text-xl text-blue-800 mb-2">A share of stock </h4>
+                        <p class="text-lg">A claim on the <span class="highlight">residual earnings</span> and assets of the corporation.</p>
+                    </div>
+                </div>
+                <div class="flex-1 text-center">
+                    <div class="p-10 bg-blue-50 rounded-full inline-block">
+                        <i class="fas fa-layer-group text-8xl text-blue-800"></i>
+                    </div>
+                    <p class="mt-4 text-gray-400 italic font-bold text-xl">Equity Finance</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Financial Intermediaries -->
+    <div class="slide bg-finance theme-finance" id="slide-4">
+        <div class="card">
+            <h2 class="text-4xl font-bold mb-6 text-red-900">Financial Intermediaries</h2>
+            <p class="text-xl mb-10 text-gray-600">Institutions that borrow funds from savers and make loans to others.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="icon-box text-center">
+                    <i class="fas fa-university text-5xl text-red-800 mb-4"></i>
+                    <h4 class="font-bold">Commercial Banks</h4>
+                </div>
+                <div class="icon-box text-center">
+                    <i class="fas fa-user-shield text-5xl text-red-800 mb-4"></i>
+                    <h4 class="font-bold">Insurance Companies</h4>
+                </div>
+                <div class="icon-box text-center">
+                    <i class="fas fa-hand-holding-heart text-5xl text-red-800 mb-4"></i>
+                    <h4 class="font-bold">Pension Funds</h4>
+                </div>
+            </div>
+            <div class="mt-10 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
+                <p class="font-bold"><i class="fas fa-lightbulb mr-2"></i> Financial Innovation:</p>
+                <p>Developing new financial products and services to meet modern needs.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Policy Management -->
+    <div class="slide bg-growth theme-growth" id="slide-5">
+        <div class="card">
+            <h2 class="text-4xl font-bold mb-8 text-red-900 text-center">Government Economic Policies</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="p-8 bg-red-900 text-white rounded-2xl shadow-xl">
+                    <h3 class="text-2xl font-bold mb-4">Monetary Policy</h3>
+                    <p class="text-lg opacity-90">Management of <span class="font-bold">Money Supply</span> and interest rates.</p>
+                </div>
+                <div class="p-8 bg-gray-800 text-white rounded-2xl shadow-xl">
+                    <h3 class="text-2xl font-bold mb-4">Fiscal Policy</h3>
+                    <p class="text-lg opacity-90">Deals with <span class="font-bold">Government Spending</span> and taxation.</p>
+                </div>
+            </div>
+            <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 text-center">
+                <div class="p-6 bg-white/85 border-2 border-red-300 rounded-2xl shadow-lg backdrop-blur-sm">
+                    <p class="text-2xl font-black text-red-900 tracking-wide">Budget Deficit</p>
+                    <p class="text-lg font-semibold text-red-800 mt-2">Expenses &gt; Revenues</p>
+                </div>
+                <div class="p-6 bg-white/85 border-2 border-green-300 rounded-2xl shadow-lg backdrop-blur-sm">
+                    <p class="text-2xl font-black text-green-900 tracking-wide">Budget Surplus</p>
+                    <p class="text-lg font-semibold text-green-800 mt-2">Revenues &gt; Expenses</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Foreign Exchange -->
+    <div class="slide bg-growth theme-growth" id="slide-6">
+        <div class="card text-center">
+            <h2 class="text-4xl font-bold mb-8 text-red-900">Foreign Exchange Market</h2>
+            <div class="flex justify-center gap-12 mb-10">
+                <i class="fas fa-dollar-sign text-6xl text-yellow-600"></i>
+                <i class="fas fa-euro-sign text-6xl text-blue-600"></i>
+                <i class="fas fa-sterling-sign text-6xl text-green-600"></i>
+                <i class="fas fa-yen-sign text-6xl text-red-600"></i>
+            </div>
+            <div class="text-left space-y-6 max-w-2xl mx-auto">
+                <div class="p-6 bg-gray-50 rounded-xl border-r-4 border-red-800">
+                    <p class="text-xl"><strong>FX Market:</strong> Where funds are converted from one currency into another.</p>
+                </div>
+                <div class="p-6 bg-gray-50 rounded-xl border-r-4 border-red-800">
+                    <p class="text-xl"><strong>FX Rate:</strong> The price of one currency in terms of another currency.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Thank You -->
+    <div class="slide bg-finance theme-finance" id="slide-7">
+        <div class="card relative overflow-hidden">
+            <div class="absolute -top-14 -left-14 w-40 h-40 rounded-full bg-red-100 opacity-80"></div>
+            <div class="absolute -bottom-16 -right-10 w-48 h-48 rounded-full bg-yellow-100 opacity-70"></div>
+
+            <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                <div class="text-center md:text-left">
+                    <p class="uppercase tracking-[0.2em] text-sm font-bold text-red-700 mb-3">Presentation Complete</p>
+                    <h2 class="text-6xl font-black text-red-900 mb-4 leading-tight">Thank You</h2>
+                    <p class="text-2xl text-gray-700">Thank you for your attention.</p>
+                    <div class="mt-8 flex flex-wrap justify-center md:justify-start gap-3">
+                        <span class="px-4 py-2 rounded-full bg-red-50 border border-red-200 text-red-800 font-semibold">Finance</span>
+                        <span class="px-4 py-2 rounded-full bg-blue-50 border border-blue-200 text-blue-800 font-semibold">Markets</span>
+                        <span class="px-4 py-2 rounded-full bg-green-50 border border-green-200 text-green-800 font-semibold">Banking</span>
+                    </div>
+                </div>
+
+                <div class="p-6">
+                    <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                        <defs>
+                            <linearGradient id="gradCard" x1="0" x2="1" y1="0" y2="1">
+                                <stop offset="0%" stop-color="#fef3c7"/>
+                                <stop offset="100%" stop-color="#fee2e2"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="10" y="20" width="300" height="180" rx="18" fill="url(#gradCard)" stroke="#8b1a1a" stroke-width="3"/>
+                        <rect x="35" y="48" width="250" height="124" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="2"/>
+                        <line x1="70" y1="104" x2="250" y2="104" stroke="#9ca3af" stroke-width="2"/>
+                        <circle cx="80" cy="162" r="10" fill="#8b1a1a"/>
+                        <circle cx="240" cy="162" r="10" fill="#8b1a1a"/>
+                        <path d="M80 162 L160 185 L240 162" fill="none" stroke="#8b1a1a" stroke-width="3"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="btn-nav" onclick="changeSlide(-1)"><i class="fas fa-chevron-left mr-2"></i> Previous</button>
+        <span id="slide-num" class="text-white text-xl font-bold flex items-center">1 / 7</span>
+        <button class="btn-nav" onclick="changeSlide(1)">Next <i class="fas fa-chevron-right ml-2"></i></button>
+    </div>
+
+    <div id="tile-transition" class="tile-transition" aria-hidden="true"></div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const slideNumDisplay = document.getElementById('slide-num');
+        const tileTransitionLayer = document.getElementById('tile-transition');
+        let isAnimating = false;
+        const slideTextNodes = new WeakMap();
+        const typingTimers = new WeakMap();
+        const TYPING_SPEED = 3;
+        const TILE_ROWS = 7;
+        const TILE_COLS = 12;
+        const TILE_DURATION = 920;
+
+        function waitForSlideAnimation(slide, timeoutMs = 900) {
+            return new Promise((resolve) => {
+                let done = false;
+
+                const finish = () => {
+                    if (done) return;
+                    done = true;
+                    slide.removeEventListener('animationend', onEnd);
+                    clearTimeout(fallbackTimer);
+                    resolve();
+                };
+
+                const onEnd = (e) => {
+                    if (e.target !== slide) return;
+                    finish();
+                };
+
+                const fallbackTimer = setTimeout(finish, timeoutMs);
+                slide.addEventListener('animationend', onEnd);
+            });
+        }
+
+        function playTileTransition(nextSlide, direction) {
+            return new Promise((resolve) => {
+                if (!tileTransitionLayer) {
+                    resolve();
+                    return;
+                }
+
+                const computed = getComputedStyle(nextSlide);
+                const bgImage = computed.getPropertyValue('--slide-bg-image').trim();
+                const overlay = computed.getPropertyValue('--slide-overlay').trim() || 'rgba(255, 255, 255, 0)';
+
+                if (!bgImage || bgImage === 'none') {
+                    resolve();
+                    return;
+                }
+
+                tileTransitionLayer.innerHTML = '';
+                tileTransitionLayer.style.setProperty('--tile-overlay', overlay);
+                tileTransitionLayer.classList.add('active');
+
+                const fragment = document.createDocumentFragment();
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                const tileW = vw / TILE_COLS;
+                const tileH = vh / TILE_ROWS;
+                const dirBias = direction > 0 ? 1 : -1;
+                let maxDelay = 0;
+
+                for (let row = 0; row < TILE_ROWS; row += 1) {
+                    for (let col = 0; col < TILE_COLS; col += 1) {
+                        const piece = document.createElement('span');
+                        const centerX = (col - (TILE_COLS - 1) / 2) / (TILE_COLS / 2);
+                        const centerY = (row - (TILE_ROWS - 1) / 2) / (TILE_ROWS / 2);
+                        const distance = Math.hypot(centerX, centerY);
+                        const delay = distance * 125 + Math.random() * 95;
+                        const tx = centerX * (210 + Math.random() * 130) + dirBias * (70 + Math.random() * 45);
+                        const ty = centerY * (170 + Math.random() * 130);
+                        const tz = (Math.random() - 0.5) * 900;
+                        const rx = (Math.random() - 0.5) * 140;
+                        const ry = (Math.random() - 0.5) * 140;
+                        const rot = (Math.random() - 0.5) * 160;
+
+                        piece.className = 'tile-piece';
+                        piece.style.left = `${(col * 100) / TILE_COLS}%`;
+                        piece.style.top = `${(row * 100) / TILE_ROWS}%`;
+                        piece.style.width = `${100 / TILE_COLS}%`;
+                        piece.style.height = `${100 / TILE_ROWS}%`;
+                        piece.style.backgroundImage = bgImage;
+                        piece.style.backgroundSize = `${vw}px ${vh}px`;
+                        piece.style.backgroundPosition = `${-col * tileW}px ${-row * tileH}px`;
+                        piece.style.setProperty('--tx', `${tx}px`);
+                        piece.style.setProperty('--ty', `${ty}px`);
+                        piece.style.setProperty('--tz', `${tz}px`);
+                        piece.style.setProperty('--rx', `${rx}deg`);
+                        piece.style.setProperty('--ry', `${ry}deg`);
+                        piece.style.setProperty('--rot', `${rot}deg`);
+                        piece.style.animationDuration = `${TILE_DURATION}ms`;
+                        piece.style.animationDelay = `${delay}ms`;
+
+                        maxDelay = Math.max(maxDelay, delay);
+                        fragment.appendChild(piece);
+                    }
+                }
+
+                tileTransitionLayer.appendChild(fragment);
+
+                const totalTime = TILE_DURATION + maxDelay + 140;
+                setTimeout(() => {
+                    tileTransitionLayer.classList.remove('active');
+                    tileTransitionLayer.innerHTML = '';
+                    resolve();
+                }, totalTime);
+            });
+        }
+
+        function collectSlideTextNodes(slide) {
+            if (slideTextNodes.has(slide)) return slideTextNodes.get(slide);
+
+            const nodes = [];
+            const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    if (!node.textContent || !node.textContent.trim()) return NodeFilter.FILTER_REJECT;
+                    const parent = node.parentElement;
+                    if (!parent) return NodeFilter.FILTER_REJECT;
+                    if (parent.closest('script, style, svg')) return NodeFilter.FILTER_REJECT;
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            });
+
+            while (walker.nextNode()) {
+                nodes.push({ node: walker.currentNode, text: walker.currentNode.textContent });
+            }
+
+            slideTextNodes.set(slide, nodes);
+            return nodes;
+        }
+
+        function clearTyping(slide) {
+            const timer = typingTimers.get(slide);
+            if (timer) {
+                clearTimeout(timer);
+                typingTimers.delete(slide);
+            }
+        }
+
+        function resetSlideText(slide) {
+            const nodes = collectSlideTextNodes(slide);
+            clearTyping(slide);
+            nodes.forEach((entry) => {
+                entry.node.textContent = entry.text;
+            });
+        }
+
+        function clearSlideText(slide) {
+            const nodes = collectSlideTextNodes(slide);
+            clearTyping(slide);
+            nodes.forEach((entry) => {
+                entry.node.textContent = '';
+            });
+        }
+
+        function typeSlideText(slide) {
+            const nodes = collectSlideTextNodes(slide);
+            clearTyping(slide);
+
+            clearSlideText(slide);
+
+            if (!nodes.length) return;
+
+            let nodeIndex = 0;
+            let charIndex = 0;
+
+            const typeNextChar = () => {
+                if (nodeIndex >= nodes.length) {
+                    typingTimers.delete(slide);
+                    return;
+                }
+
+                const entry = nodes[nodeIndex];
+                entry.node.textContent += entry.text.charAt(charIndex);
+                charIndex += 1;
+
+                if (charIndex >= entry.text.length) {
+                    nodeIndex += 1;
+                    charIndex = 0;
+                }
+
+                if (nodeIndex < nodes.length) {
+                    const timer = setTimeout(typeNextChar, TYPING_SPEED);
+                    typingTimers.set(slide, timer);
+                } else {
+                    typingTimers.delete(slide);
+                }
+            };
+
+            typeNextChar();
+        }
+
+        function updateCounter() {
+            slideNumDisplay.innerText = `${currentSlide + 1} / ${slides.length}`;
+        }
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'enter-right', 'enter-left', 'exit-left', 'exit-right');
+                if(index === currentSlide) {
+                    slide.classList.add('active');
+                    clearSlideText(slide);
+                }
+                else resetSlideText(slide);
+            });
+            updateCounter();
+            typeSlideText(slides[currentSlide]);
+        }
+
+        function animateSlideChange(nextIndex, direction) {
+            if(isAnimating || nextIndex === currentSlide) return;
+
+            isAnimating = true;
+            const current = slides[currentSlide];
+            const next = slides[nextIndex];
+            const enterClass = direction > 0 ? 'enter-right' : 'enter-left';
+            const exitClass = direction > 0 ? 'exit-left' : 'exit-right';
+
+            resetSlideText(current);
+            clearSlideText(next);
+
+            current.classList.remove('active');
+            current.classList.add(exitClass);
+            next.classList.add(enterClass);
+
+            const finishTransition = () => {
+                current.classList.remove(exitClass);
+                next.classList.remove(enterClass);
+                next.classList.add('active');
+                currentSlide = nextIndex;
+                updateCounter();
+                typeSlideText(next);
+                isAnimating = false;
+            };
+
+            Promise.all([
+                waitForSlideAnimation(next),
+                playTileTransition(next, direction)
+            ]).then(finishTransition);
+        }
+
+        function changeSlide(direction) {
+            const nextSlide = currentSlide + direction;
+            if(nextSlide < 0 || nextSlide >= slides.length) return;
+            animateSlideChange(nextSlide, direction);
+        }
+
+        updateSlide();
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === "ArrowRight") changeSlide(1);
+            if(e.key === "ArrowLeft") changeSlide(-1);
+        });
+    </script>
+</body>
+</html>
